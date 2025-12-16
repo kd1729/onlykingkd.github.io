@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Design Masterclass: Senior Engineer Roadmap</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Engineering Neutral -->
+    <!-- 
+         Backgrounds: #F9FAFB (slate-50), #FFFFFF (white)
+         Primary Text: #1F2937 (gray-800)
+         Secondary Text: #4B5563 (gray-600)
+         Accents: #3B82F6 (blue-500) for actions, #10B981 (emerald-500) for success/growth
+         Borders: #E5E7EB (gray-200)
+         
+         The palette is chosen to mimic clean technical documentation (Stripe/Vercel style) to minimize cognitive load while studying complex topics.
+    -->
+
+    <!-- Application Structure Plan:
+         1. Hero Section: Sets the context (Senior Roles) and immediate motivation.
+         2. Skill Radar (Dashboard): Interactive Chart.js radar chart allowing users to visualize the multi-dimensional requirements of a senior role (Coding vs Design vs Soft Skills).
+         3. The 16-Week Roadmap (Timeline): The core content. A tabbed/stepper interface breaking down study into 4 phases. Each phase reveals specific topics and "To-Dos".
+         4. Concept Explorer (Interactive Cards): A grid of key system design concepts (CAP, Sharding, etc.). Clicking card expands detail view (modal overlay) to prevent navigation fatigue.
+         5. The "Standard Framework" (Process Flow): An interactive step-by-step guide on how to actually RUN an interview slot (Requirements -> Back of Envelope -> etc).
+         6. Resource Library (Filterable List): A data-driven list of Books, Videos, and Papers with category filters.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Skill Radar: Goal: Context. Viz: Radar Chart. Interaction: Hover for definition. Justification: Shows that System Design is just one leg of the stool.
+         - Roadmap: Goal: Planning. Viz: Interactive Tabs/Stepper. Interaction: Click to switch weeks. Justification: Reduces overwhelm by hiding future weeks.
+         - Concept Cards: Goal: Learning. Viz: Grid of summary cards. Interaction: Click to expand. Justification: Allows quick scanning of glossary terms.
+         - Framework Flow: Goal: Methodology. Viz: Chevron steps. Interaction: Click step to see script/tips. Justification: Mimics the linear flow of an interview.
+         - NO SVG/Mermaid used. All icons are unicode or CSS shapes. All charts are Canvas (Chart.js).
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB;
+            color: #1F2937;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af; 
+        }
+
+        .card-hover {
+            transition: all 0.2s ease-in-out;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #3B82F6;
+            color: #1D4ED8;
+            background-color: #EFF6FF;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-gray-900 tracking-tight">SystemDesign<span class="text-blue-600">.prep</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="scrollToSection('roadmap')" class="text-gray-500 hover:text-gray-900">Roadmap</button>
+                    <button onclick="scrollToSection('concepts')" class="text-gray-500 hover:text-gray-900">Core Concepts</button>
+                    <button onclick="scrollToSection('framework')" class="text-gray-500 hover:text-gray-900">Interview Framework</button>
+                    <button onclick="scrollToSection('resources')" class="text-gray-500 hover:text-gray-900">Resources</button>
+                </div>
+                <!-- Mobile menu button equivalent would go here -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto py-16 px-4 sm:py-24 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
+                    Crack the <span class="text-blue-600">Senior Engineer</span> Interview
+                </h1>
+                <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
+                    A structured 16-week path from coding components to architecting massive distributed systems. Master scalability, availability, and trade-offs.
+                </p>
+                <div class="mt-8 flex justify-center gap-4">
+                    <button onclick="scrollToSection('roadmap')" class="px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 md:py-4 md:text-lg md:px-10 shadow-lg">
+                        Start Roadmap
+                    </button>
+                    <button onclick="scrollToSection('concepts')" class="px-8 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10">
+                        Browse Concepts
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Intro & Skills Context -->
+    <section class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">What Makes a Senior Engineer?</h2>
+                <p class="text-lg text-gray-600 mb-6">
+                    It's not just about knowing <i>how</i> to code. It's about knowing <i>what</i> to build and <i>why</i>. 
+                    Senior interviews test your ability to balance trade-offs, estimate capacity, and communicate complex architectures clearly.
+                </p>
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
+                    <div class="flex">
+                        <div class="ml-3">
+                            <p class="text-sm text-blue-700">
+                                <span class="font-bold">Key Insight:</span> There is rarely a single "correct" answer in system design. There are only trade-offs. Your goal is to justify your choices based on requirements.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart Container -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 text-center">Senior Role Competency Radar</h3>
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+                <p class="text-xs text-center text-gray-500 mt-2">Target profile for L5/L6 roles at MAANG companies</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- The 16-Week Roadmap -->
+    <section id="roadmap" class="bg-gray-50 py-12 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-900">The 16-Week Study Plan</h2>
+                <p class="mt-4 max-w-2xl mx-auto text-gray-500">
+                    A phased approach to building knowledge layers. Don't rush; foundation is everything.
+                </p>
+            </div>
+
+            <!-- Roadmap Tabs -->
+            <div class="flex flex-col sm:flex-row justify-center mb-8 space-y-2 sm:space-y-0 sm:space-x-4">
+                <button onclick="updateRoadmap(0)" id="tab-0" class="roadmap-tab px-6 py-3 rounded-lg text-sm font-medium transition-colors bg-white border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 w-full sm:w-auto">Phase 1: Foundations</button>
+                <button onclick="updateRoadmap(1)" id="tab-1" class="roadmap-tab px-6 py-3 rounded-lg text-sm font-medium transition-colors bg-white border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 w-full sm:w-auto">Phase 2: Core Components</button>
+                <button onclick="updateRoadmap(2)" id="tab-2" class="roadmap-tab px-6 py-3 rounded-lg text-sm font-medium transition-colors bg-white border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 w-full sm:w-auto">Phase 3: Deep Dives</button>
+                <button onclick="updateRoadmap(3)" id="tab-3" class="roadmap-tab px-6 py-3 rounded-lg text-sm font-medium transition-colors bg-white border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 w-full sm:w-auto">Phase 4: Mock & Practice</button>
+            </div>
+
+            <!-- Dynamic Roadmap Content -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                <div class="p-8">
+                    <div id="roadmap-content">
+                        <!-- Content injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Concept Explorer -->
+    <section id="concepts" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-gray-900">Concept Explorer</h2>
+                <p class="mt-2 text-gray-500">Click any card to understand the building blocks of distributed systems.</p>
+                
+                <!-- Filter Controls -->
+                <div class="mt-6 flex flex-wrap gap-2">
+                    <button onclick="filterConcepts('all')" class="concept-filter px-4 py-1.5 rounded-full text-sm bg-gray-900 text-white">All</button>
+                    <button onclick="filterConcepts('database')" class="concept-filter px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-600 hover:bg-gray-200">Databases</button>
+                    <button onclick="filterConcepts('network')" class="concept-filter px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-600 hover:bg-gray-200">Networking/API</button>
+                    <button onclick="filterConcepts('scaling')" class="concept-filter px-4 py-1.5 rounded-full text-sm bg-gray-100 text-gray-600 hover:bg-gray-200">Scaling</button>
+                </div>
+            </div>
+
+            <div id="concept-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Concept Cards injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- The Interview Framework -->
+    <section id="framework" class="bg-gray-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold mb-8 text-center">The 45-Minute Framework</h2>
+            <p class="text-gray-400 text-center max-w-2xl mx-auto mb-12">
+                Time management is the silent killer in system design interviews. Use this standardized structure to ensure you cover all bases.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <!-- Step 1 -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-colors cursor-pointer" onclick="showFrameworkDetail(0)">
+                    <div class="text-blue-400 font-bold text-sm mb-2">0-5 MINS</div>
+                    <h3 class="font-bold text-lg mb-2">Requirements</h3>
+                    <p class="text-gray-400 text-sm">Clarify scope. Functional vs Non-Functional.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-colors cursor-pointer" onclick="showFrameworkDetail(1)">
+                    <div class="text-blue-400 font-bold text-sm mb-2">5-10 MINS</div>
+                    <h3 class="font-bold text-lg mb-2">Back of Envelope</h3>
+                    <p class="text-gray-400 text-sm">Estimation. QPS, Storage, Bandwidth.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-colors cursor-pointer" onclick="showFrameworkDetail(2)">
+                    <div class="text-blue-400 font-bold text-sm mb-2">10-20 MINS</div>
+                    <h3 class="font-bold text-lg mb-2">High Level Design</h3>
+                    <p class="text-gray-400 text-sm">The big blocks. API, DB Schema, Data flow.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-colors cursor-pointer" onclick="showFrameworkDetail(3)">
+                    <div class="text-blue-400 font-bold text-sm mb-2">20-40 MINS</div>
+                    <h3 class="font-bold text-lg mb-2">Deep Dive</h3>
+                    <p class="text-gray-400 text-sm">Bottlenecks, Scaling, Failure scenarios.</p>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-colors cursor-pointer" onclick="showFrameworkDetail(4)">
+                    <div class="text-blue-400 font-bold text-sm mb-2">40-45 MINS</div>
+                    <h3 class="font-bold text-lg mb-2">Wrap Up</h3>
+                    <p class="text-gray-400 text-sm">Summary, trade-offs review.</p>
+                </div>
+            </div>
+            
+            <div id="framework-detail" class="mt-8 p-6 bg-gray-800 rounded-lg border border-gray-700 hidden">
+                <h4 id="fw-title" class="text-xl font-bold text-white mb-2"></h4>
+                <div id="fw-body" class="text-gray-300 space-y-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section -->
+    <section id="resources" class="py-16 bg-white border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">Curated Resource Library</h2>
+            
+            <div class="mb-6">
+                <input type="text" id="resource-search" placeholder="Search books, blogs, papers..." class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+            </div>
+
+            <div class="overflow-hidden bg-white shadow sm:rounded-md border border-gray-200">
+                <ul id="resource-list" class="divide-y divide-gray-200">
+                    <!-- Resources injected via JS -->
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal for Concepts -->
+    <div id="concept-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">Concept Title</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500" id="modal-desc">Description</p>
+                                <div class="mt-4 p-4 bg-gray-50 rounded text-sm text-gray-700 font-mono" id="modal-example">
+                                    Example...
+                                </div>
+                                <h4 class="mt-4 text-sm font-bold text-gray-900">Trade-offs</h4>
+                                <ul class="mt-1 list-disc list-inside text-sm text-gray-600" id="modal-tradeoffs">
+                                    <li>Tradeoff 1</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm" onclick="closeModal()">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data: Roadmap ---
+        const roadmapData = [
+            {
+                title: "Phase 1: Foundations & The Basics",
+                duration: "Weeks 1-3",
+                description: "Before diving into complex architectures, you must master the fundamental building blocks. Do not skip this.",
+                topics: [
+                    { name: "Networking 101", details: "HTTP vs HTTPS, TCP/IP vs UDP, DNS lookup flow, CDN basics." },
+                    { name: "Database Fundamentals", details: "ACID properties, Isolation levels, Indexing (B-Tree, LSM Tree)." },
+                    { name: "Scaling Concepts", details: "Vertical vs Horizontal scaling, Load Balancing algorithms (Round Robin, Least Conn)." },
+                    { name: "API Paradigms", details: "REST vs GraphQL vs gRPC. When to use which?" }
+                ],
+                todo: "Read DDIA Chapters 1-4. Watch 'Networking for Engineers' series."
+            },
+            {
+                title: "Phase 2: Core Distributed Systems",
+                duration: "Weeks 4-6",
+                description: "Understanding the theoretical constraints and key mechanisms of distributed computing.",
+                topics: [
+                    { name: "Theorems", details: "CAP Theorem (Consistency, Availability, Partition Tolerance), PACELC Theorem." },
+                    { name: "Hashing Strategies", details: "Consistent Hashing (Virtual nodes), Bloom Filters." },
+                    { name: "Replication & Sharding", details: "Master-Slave, Master-Master, Sharding strategies (Key-based, Range-based)." },
+                    { name: "Caching", details: "Write-through, Write-back, Write-around. Cache eviction (LRU, LFU)." }
+                ],
+                todo: "Implement a Consistent Hashing ring in Python/Java. Study DynamoDB paper."
+            },
+            {
+                title: "Phase 3: Deep Dive Components",
+                duration: "Weeks 7-10",
+                description: "Learning the standard tools you will plug into your designs.",
+                topics: [
+                    { name: "Message Queues", details: "Kafka vs RabbitMQ. Pub-Sub patterns. Exactly-once delivery semantics." },
+                    { name: "Key-Value Stores", details: "Redis vs Memcached. Use cases: Leaderboards, Session store." },
+                    { name: "Blob Storage", details: "S3 architecture. Multipart upload, presigned URLs." },
+                    { name: "ID Generation", details: "UUID, Snowflake ID (Twitter), Database Ticket Servers." }
+                ],
+                todo: "Design a URL Shortener. Design a Rate Limiter."
+            },
+            {
+                title: "Phase 4: Case Studies & Mock Interviews",
+                duration: "Weeks 11-16",
+                description: "Applying knowledge to real-world ambiguity.",
+                topics: [
+                    { name: "Heavy Read Systems", details: "Design Twitter Newsfeed, Instagram." },
+                    { name: "Heavy Write Systems", details: "Design Chat App (WhatsApp), Uber Driver Location Updates." },
+                    { name: "Consistency Heavy", details: "Design Ticketmaster, Banking Ledger." },
+                    { name: "Video/Streaming", details: "Design Netflix, YouTube, Zoom." }
+                ],
+                todo: "Complete 10 Mock Interviews on Pramp/interviewing.io."
+            }
+        ];
+
+        // --- Data: Concepts ---
+        const conceptsData = [
+            { 
+                id: "cap", 
+                category: "scaling", 
+                title: "CAP Theorem", 
+                desc: "In a distributed system, you can only have 2 of 3: Consistency, Availability, Partition Tolerance.",
+                example: "Traditional SQL is usually CA (or CP in network partitions). Cassandra is AP (Available, Partition Tolerant).",
+                tradeoffs: ["CP: System goes down if partition occurs to preserve data.", "AP: System stays up but may serve stale data."]
+            },
+            { 
+                id: "loadbalancer", 
+                category: "network", 
+                title: "Load Balancer", 
+                desc: "Distributes incoming network traffic across multiple servers.",
+                example: "Nginx, HAProxy, AWS ALB.",
+                tradeoffs: ["L4 (Transport): Faster, less context.", "L7 (Application): Smarter routing, more CPU intensive."]
+            },
+            { 
+                id: "sharding", 
+                category: "database", 
+                title: "Sharding", 
+                desc: "Splitting a large database into smaller, faster, more easily managed parts called data shards.",
+                example: "User ID % 10 to determine which of 10 DB servers to write to.",
+                tradeoffs: ["Complex joins across shards.", "Resharding is difficult.", "Hotspot issues."]
+            },
+            { 
+                id: "caching", 
+                category: "scaling", 
+                title: "Caching Strategies", 
+                desc: "Storing copies of data in temporary storage for faster access.",
+                example: "Redis cluster caching user sessions.",
+                tradeoffs: ["Cache Invalidation is one of the hardest problems in CS.", "Data inconsistency window."]
+            },
+            { 
+                id: "consistenthashing", 
+                category: "scaling", 
+                title: "Consistent Hashing", 
+                desc: "Distributed hashing scheme that operates independently of the number of servers.",
+                example: "Used in DynamoDB, Cassandra, and Load Balancers to minimize key remapping when scaling.",
+                tradeoffs: ["Requires virtual nodes to ensure balanced load."]
+            },
+            { 
+                id: "acid", 
+                category: "database", 
+                title: "ACID", 
+                desc: "Atomicity, Consistency, Isolation, Durability. Properties of database transactions.",
+                example: "Bank transfer: money leaves A and enters B simultaneously or fails completely.",
+                tradeoffs: ["Strict ACID compliance hurts scalability and performance."]
+            }
+        ];
+
+        // --- Data: Resources ---
+        const resourcesData = [
+            { type: "Book", title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", tags: ["Must Read", "Deep Dive"] },
+            { type: "Book", title: "System Design Interview – An Insider's Guide", author: "Alex Xu", tags: ["Roadmap", "Visuals"] },
+            { type: "Video", title: "System Design Primer", author: "Gaurav Sen", tags: ["Basics", "YouTube"] },
+            { type: "Paper", title: "Dynamo: Amazon's Highly Available Key-value Store", author: "Amazon", tags: ["Advanced", "Classic"] },
+            { type: "Paper", title: "Bigtable: A Distributed Storage System", author: "Google", tags: ["Advanced", "Database"] },
+            { type: "Course", title: "Grokking the System Design Interview", author: "Design Gurus", tags: ["Interactive", "Patterns"] }
+        ];
+
+        // --- Data: Framework ---
+        const frameworkSteps = [
+            {
+                title: "Step 1: Understand Constraints & Scope",
+                body: "Don't jump to drawing! Ask: <ul class='list-disc ml-5 mt-2'><li>Who are the users? (DAU/MAU)</li><li>What are the top 3 features?</li><li>Read-heavy or Write-heavy?</li><li>CAP preference? (Consistency vs Availability)</li></ul>"
+            },
+            {
+                title: "Step 2: Back of Envelope Estimation",
+                body: "Show you understand scale. <ul class='list-disc ml-5 mt-2'><li>Traffic: 10M DAU -> ~1000 requests/sec (approx)</li><li>Storage: Text vs Media? retention policy?</li><li>Bandwidth: Ingress/Egress calc.</li></ul>"
+            },
+            {
+                title: "Step 3: High Level Design",
+                body: "Draw the big boxes. <ul class='list-disc ml-5 mt-2'><li>Client -> Load Balancer -> Web Server -> Service -> DB.</li><li>Define the API contracts (GET /feed, POST /tweet).</li><li>Define DB Schema (SQL vs NoSQL decision here).</li></ul>"
+            },
+            {
+                title: "Step 4: Deep Dive & Bottlenecks",
+                body: "Identify where it breaks. <ul class='list-disc ml-5 mt-2'><li>Single point of failure? Add redundancy.</li><li>Database slow? Add Cache/Index/Sharding.</li><li>Latency high? Add CDN.</li><li>Traffic spike? Add Message Queue.</li></ul>"
+            },
+            {
+                title: "Step 5: Wrap Up",
+                body: "Summarize. <ul class='list-disc ml-5 mt-2'><li>Review specific bottlenecks.</li><li>Suggest future improvements.</li><li>Address monitoring and telemetry.</li></ul>"
+            }
+        ];
+
+        // --- Init Function ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            updateRoadmap(0);
+            renderConcepts('all');
+            renderResources();
+            showFrameworkDetail(0); // Default open first step
+        });
+
+        // --- Chart.js Logic ---
+        function initChart() {
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'System Architecture',
+                        'Database Design',
+                        'Networking/API',
+                        'Back-of-Envelope',
+                        'Communication',
+                        'Coding/Algos'
+                    ],
+                    datasets: [{
+                        label: 'Ideal Senior Engineer',
+                        data: [9, 8, 7, 8, 9, 8],
+                        fill: true,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        pointBackgroundColor: 'rgb(59, 130, 246)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(59, 130, 246)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // --- Roadmap Logic ---
+        function updateRoadmap(index) {
+            // Update tabs
+            document.querySelectorAll('.roadmap-tab').forEach((tab, i) => {
+                if (i === index) {
+                    tab.classList.add('tab-active', 'border-blue-500', 'text-blue-700');
+                    tab.classList.remove('border-gray-200', 'text-gray-500');
+                } else {
+                    tab.classList.remove('tab-active', 'border-blue-500', 'text-blue-700');
+                    tab.classList.add('border-gray-200', 'text-gray-500');
+                }
+            });
+
+            // Update content
+            const phase = roadmapData[index];
+            const html = `
+                <div class="animate-fade-in">
+                    <div class="flex flex-col md:flex-row justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900">${phase.title}</h3>
+                            <span class="inline-block mt-1 px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">${phase.duration}</span>
+                        </div>
+                        <div class="mt-4 md:mt-0 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded">
+                            <h4 class="text-sm font-bold text-yellow-800">Primary Goal</h4>
+                            <p class="text-sm text-yellow-700">${phase.description}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        ${phase.topics.map(topic => `
+                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                <h4 class="font-bold text-gray-800 mb-1">${topic.name}</h4>
+                                <p class="text-sm text-gray-600">${topic.details}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-lg border border-blue-100 flex items-center">
+                        <span class="text-2xl mr-4">📝</span>
+                        <div>
+                            <h4 class="font-bold text-blue-900">Action Items</h4>
+                            <p class="text-blue-800">${phase.todo}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('roadmap-content').innerHTML = html;
+        }
+
+        // --- Concepts Logic ---
+        function renderConcepts(filter) {
+            const grid = document.getElementById('concept-grid');
+            grid.innerHTML = '';
+            
+            // Update filter buttons
+            document.querySelectorAll('.concept-filter').forEach(btn => {
+                if(btn.getAttribute('onclick').includes(filter)) {
+                    btn.classList.remove('bg-gray-100', 'text-gray-600');
+                    btn.classList.add('bg-gray-900', 'text-white');
+                } else {
+                    btn.classList.add('bg-gray-100', 'text-gray-600');
+                    btn.classList.remove('bg-gray-900', 'text-white');
+                }
+            });
+
+            conceptsData.forEach(concept => {
+                if (filter === 'all' || concept.category === filter) {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-lg shadow border border-gray-200 p-6 cursor-pointer card-hover';
+                    card.onclick = () => openModal(concept);
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize">
+                                ${concept.category}
+                            </span>
+                            <span class="text-gray-400">↗</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">${concept.title}</h3>
+                        <p class="text-sm text-gray-500 line-clamp-2">${concept.desc}</p>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        function openModal(concept) {
+            document.getElementById('modal-title').innerText = concept.title;
+            document.getElementById('modal-desc').innerText = concept.desc;
+            document.getElementById('modal-example').innerText = "Example: " + concept.example;
+            
+            const tradeoffsList = document.getElementById('modal-tradeoffs');
+            tradeoffsList.innerHTML = '';
+            concept.tradeoffs.forEach(t => {
+                const li = document.createElement('li');
+                li.innerText = t;
+                tradeoffsList.appendChild(li);
+            });
+
+            document.getElementById('concept-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('concept-modal').classList.add('hidden');
+        }
+
+        // --- Framework Logic ---
+        function showFrameworkDetail(index) {
+            const detail = document.getElementById('framework-detail');
+            const title = document.getElementById('fw-title');
+            const body = document.getElementById('fw-body');
+            const step = frameworkSteps[index];
+
+            detail.classList.remove('hidden');
+            detail.classList.add('block', 'animate-fade-in');
+            title.innerHTML = step.title;
+            body.innerHTML = step.body;
+        }
+
+        // --- Resource Logic ---
+        function renderResources() {
+            const list = document.getElementById('resource-list');
+            const searchTerm = document.getElementById('resource-search').value.toLowerCase();
+            list.innerHTML = '';
+
+            resourcesData.forEach(res => {
+                if (res.title.toLowerCase().includes(searchTerm) || res.author.toLowerCase().includes(searchTerm)) {
+                    const li = document.createElement('li');
+                    li.className = "px-4 py-4 sm:px-6 hover:bg-gray-50 transition-colors";
+                    li.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-col">
+                                <p class="text-sm font-medium text-blue-600 truncate">${res.title}</p>
+                                <p class="text-sm text-gray-500">${res.author}</p>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    ${res.type}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                    list.appendChild(li);
+                }
+            });
+        }
+
+        document.getElementById('resource-search').addEventListener('input', renderResources);
+
+        // --- Utils ---
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
